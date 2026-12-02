@@ -10,6 +10,14 @@
     en: { open: "Chat", title: "Chat with Shabaka", hi: "Write your message and we will reply here. Never type passwords or card details.", ph: "Write a message...", send: "Send", name: "Your name (optional)", contact: "WhatsApp or email so we can reach you if you leave (optional)", close: "Close", err: "Could not send. Try again later.", sent: "Sent", you: "You", us: "Shabaka", priv: "We store your message to reply, and you can ask us to delete it." },
   }[lang];
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  try {
+    const ctl = document.querySelector(".ctl"), nt = document.getElementById("inot");
+    if (ctl && !document.getElementById("iacc")) {
+      const a = el("a", "ib ic" + (/profile\.html$/.test(location.pathname) ? " on" : "")); a.id = "iacc"; a.href = "profile.html"; const lb = lang === "en" ? "My account" : "حسابي"; a.setAttribute("aria-label", lb); a.title = lb;
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>';
+      if (nt && nt.nextSibling) nt.parentNode.insertBefore(a, nt.nextSibling); else ctl.prepend(a);
+    }
+  } catch (e) {}
   let AS = null;
   try { AS = JSON.parse(localStorage.getItem("shabaka_admin") || "null"); } catch (e) {}
   if (AS && AS.access_token) {
