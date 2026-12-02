@@ -49,7 +49,7 @@
     per.forEach((v, i) => { const r = el("div", "rrow"); r.append(el("span", "", T.cats[i]), el("span", "", (Math.round(v * 10) / 10).toFixed(1))); r.append(stars(v)); s.append(r); });
     sum.append(s);
     rows.forEach((r) => {
-      const c = el("div", "rcard"); c.id = "r-" + r.id; const hd = el("div", "rhead"); hd.append(el("strong", "", r.name), el("small", "", (r.project ? r.project + " · " : "") + new Date(r.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG"))); c.append(hd);
+      const c = el("div", "rcard"); c.id = "r-" + r.id; const hd = el("div", "rhead"); hd.append(el("strong", "", r.name), el("small", "", (r.project ? r.project + " · " : "") + new Date(r.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG", { year: "numeric", month: "long" }))); c.append(hd);
       [1, 2, 3, 4, 5, 6].forEach((i) => { const w = el("div", "rrow"); w.append(el("span", "", T.cats[i - 1]), stars(r["r" + i])); c.append(w); });
       c.append(el("p", "", r.comment));
       if (r.source_url && /^https:\/\/mostaql\.com\//.test(r.source_url)) { const sp = el("p", "rsrc"); const l = el("a", "", lang === "en" ? "Original review on Mostaql" : "التقييم الأصلي على مستقل"); l.href = r.source_url; l.target = "_blank"; l.rel = "noopener noreferrer"; sp.append(l); c.append(sp); }
