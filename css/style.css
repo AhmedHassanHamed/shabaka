@@ -969,3 +969,4 @@ nav { flex-wrap: wrap; }
 .ic:hover { border-color: var(--pri); color: var(--pri); }
 .ic[aria-current] { background: var(--pri); border-color: var(--pri); color: var(--on); }
 .ctl { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) { header .w { gap: 6px; } .ctl { gap: 4px; } .ib { padding: 5px 8px; } .ic { padding: 6px 7px; } .logo { font-size: 20px; } }
