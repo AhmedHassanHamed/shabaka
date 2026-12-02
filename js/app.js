@@ -2,7 +2,7 @@
   "use strict";
   const C = window.CONFIG || {},
     D = window.I18N;
-  const $ = (s) => document.querySelector(s);
+  const $ = (s) => document.querySelector(s) || document.createElement("div");
   function E(tag, cls, txt) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -424,15 +424,6 @@
     }
     const msg = L.join("\n");
     let mode = "manual";
-    const H = C.chat || {};
-  if (H.provider === "tawk" && /^[a-f0-9]{24}\/[a-z0-9]+$/i.test(H.id || "")) {
-    const cs = document.createElement("script");
-    cs.async = true;
-    cs.src = "https://embed.tawk.to/" + H.id;
-    cs.charset = "UTF-8";
-    cs.setAttribute("crossorigin", "*");
-    document.head.append(cs);
-  }
   if (/^\d{8,15}$/.test(C.whatsapp || "")) {
       mode = "wa";
       window.open(
@@ -454,7 +445,12 @@
   }
   const wiz = mkForm($("#wz"), () => role),
     sup = mkForm($("#sp"), () => "support");
+  const hasWz = !!document.querySelector("#wz");
   function setRole(r, cat, scroll) {
+    if (!hasWz) {
+      location.href = "start.html?r=" + r + (cat ? "&cat=" + cat : "");
+      return;
+    }
     role = r;
     if (cat) V.client.cat = cat;
     ["client", "freelancer"].forEach((x) =>
@@ -628,8 +624,24 @@
     w.target = "_blank";
     w.rel = "noopener";
     w.setAttribute("aria-label", "WhatsApp");
-    w.textContent = "WhatsApp";
+    const NS = "http://www.w3.org/2000/svg";
+    const sv = document.createElementNS(NS, "svg");
+    sv.setAttribute("viewBox", "0 0 32 32");
+    sv.setAttribute("width", "30");
+    sv.setAttribute("height", "30");
+    sv.setAttribute("aria-hidden", "true");
+    const pa = document.createElementNS(NS, "path");
+    pa.setAttribute("fill", "currentColor");
+    pa.setAttribute("d", "M16.04 3C9.4 3 4 8.4 4 15.03c0 2.12.55 4.19 1.6 6.01L4 29l8.14-1.56a12 12 0 0 0 3.9.65C22.68 28.09 28 22.69 28 16.05 28 9.4 22.68 3 16.04 3zm0 22.04c-1.2 0-2.38-.2-3.5-.6l-.25-.1-4.83.93.96-4.7-.17-.27a9.9 9.9 0 0 1-1.5-5.27c0-5.5 4.47-9.97 9.97-9.97S26 9.53 26 15.03s-4.47 10.01-9.96 10.01zm5.47-7.5c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07a8.2 8.2 0 0 1-2.4-1.48 9 9 0 0 1-1.66-2.06c-.17-.3 0-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.7.3 1.26.49 1.69.62.7.23 1.35.2 1.86.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z");
+    sv.append(pa);
+    w.append(sv);
     document.body.append(w);
   }
+  const qs = new URLSearchParams(location.search);
+  if (hasWz && qs.get("r")) setRole(qs.get("r") === "freelancer" ? "freelancer" : "client", qs.get("cat") === "web" ? "web" : null, false);
+  const cur = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll("#nav a").forEach((x) => {
+    if (x.getAttribute("href") === cur) x.setAttribute("aria-current", "true");
+  });
   apply();
 })();
