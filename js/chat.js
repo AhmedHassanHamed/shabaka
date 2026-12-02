@@ -52,7 +52,10 @@
   const form = el("form", "chform"), ta = el("input"), sb = el("button", "btn", T.send);
   ta.placeholder = T.ph; ta.maxLength = 1000; ta.required = true; ta.setAttribute("aria-label", T.ph); sb.type = "submit"; form.append(ta, sb);
   const pv = el("p", "chpriv", T.priv), er = el("p", "cherr"); er.hidden = true;
-  panel.append(head, list, info, er, form, pv); document.body.append(fab, panel);
+  panel.append(head, list, info, er, form, pv);
+  const pageEl = document.getElementById("chatpage");
+  if (pageEl) { open = true; panel.hidden = false; panel.classList.add("chinline"); cls.hidden = true; pageEl.append(panel); }
+  else document.body.append(fab, panel);
   function add(m) {
     if (m.id <= lastId) return; lastId = m.id;
     const b = el("div", "chmsg " + (m.sender === "admin" ? "us" : "me"));
@@ -88,5 +91,5 @@
     } catch (x) { er.textContent = T.err; er.hidden = false; }
     sb.disabled = false;
   };
-  poll(); loop();
+  poll().then(() => { if (pageEl && conv) mark(); }); loop();
 })();
