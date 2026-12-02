@@ -970,3 +970,26 @@ nav { flex-wrap: wrap; }
 .ic[aria-current] { background: var(--pri); border-color: var(--pri); color: var(--on); }
 .ctl { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 560px) { header .w { gap: 6px; } .ctl { gap: 4px; } .ib { padding: 5px 8px; } .ic { padding: 6px 7px; } .logo { font-size: 20px; } }
+
+.ic { position: relative; }
+.nb { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.nb[hidden] { display: none; }
+.nitem { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; margin-bottom: 8px; }
+.nitem.un { border-color: var(--pri); }
+.nitem small { opacity: .7; }
+.rsum, .rcard, .rform { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 16px; margin-top: 14px; }
+.stars { color: #f5a623; letter-spacing: 2px; white-space: nowrap; }
+.stars .off { color: rgba(127,127,127,.35); }
+.rrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+.rbig { font-size: 34px; font-weight: 800; }
+.rhead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.rhead small { opacity: .7; }
+.rreply { margin-top: 10px; padding: 10px 12px; border-inline-start: 3px solid var(--pri); background: rgba(127,127,127,.1); border-radius: 8px; }
+.rform input, .rform textarea { font: inherit; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; margin: 4px 0 10px; box-sizing: border-box; }
+.rpick { display: inline-flex; gap: 2px; }
+.rpick button { border: 0; background: none; font-size: 26px; line-height: 1; color: rgba(127,127,127,.4); cursor: pointer; padding: 0 2px; }
+.rpick button.on { color: #f5a623; }
+.rmsg { margin-top: 8px; font-weight: 600; }
+.rcopy { margin-top: 8px; }
+.radm textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; margin: 6px 0; }
+.radm .st { font-weight: 700; }
