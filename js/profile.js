@@ -61,10 +61,12 @@
     return new Promise((res, rej) => {
       if (!/^image\/(png|jpe?g|webp|gif)$/.test(file.type)) return rej(new Error("type"));
       if (file.size > 8 * 1024 * 1024) return rej(new Error("size"));
-      const u = URL.createObjectURL(file), im = new Image();
-      im.onload = () => { const n = 256, c = document.createElement("canvas"); c.width = c.height = n; const m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, n, n); g.drawImage(im, sx, sy, m, m, 0, 0, n, n); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.82)); };
-      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); };
-      im.src = u;
+      const fr = new FileReader(), im = new Image();
+      im.onload = () => { const n = 256, c = document.createElement("canvas"); c.width = c.height = n; const m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, n, n); g.drawImage(im, sx, sy, m, m, 0, 0, n, n); res(c.toDataURL("image/jpeg", 0.82)); };
+      im.onerror = () => rej(new Error("img"));
+      fr.onerror = () => rej(new Error("img"));
+      fr.onload = () => { im.src = fr.result; };
+      fr.readAsDataURL(file);
     });
   }
   async function profileView() {
