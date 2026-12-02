@@ -965,3 +965,7 @@ header .w { height: auto; min-height: 64px; padding-block: 6px; }
 nav { flex-wrap: wrap; }
 /* Messages page: chat panel rendered inline instead of floating */
 .chinline { position: static; width: 100%; max-width: 760px; margin: 16px auto 0; height: min(620px, calc(100vh - 260px)); min-height: 380px; max-height: none; box-shadow: none; }
+.ic { display: inline-grid; place-items: center; padding: 6px 9px; text-decoration: none; }
+.ic:hover { border-color: var(--pri); color: var(--pri); }
+.ic[aria-current] { background: var(--pri); border-color: var(--pri); color: var(--on); }
+.ctl { display: flex; align-items: center; gap: 6px; }
