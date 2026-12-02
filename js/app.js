@@ -192,6 +192,11 @@
       c.id = id;
       c.name = f.n;
       if (f.max) c.maxLength = f.max;
+      if (f.n === "title" && !v[f.n]) {
+        let pre = "";
+        try { pre = (sessionStorage.getItem("shabaka_q") || "").slice(0, 80); } catch (_) {}
+        if (pre) v[f.n] = pre;
+      }
       c.value = v[f.n] || "";
       c.oninput = c.onchange = () => {
         v[f.n] =
@@ -552,6 +557,9 @@
     $("#ce").hidden = !em;
     if (wa) $("#cw").href = "https://wa.me/" + C.whatsapp;
     if (em) $("#ce").href = "mailto:" + C.email;
+    document.querySelectorAll("[data-iph]").forEach((n) => {
+      n.placeholder = t(n.dataset.iph);
+    });
     document.querySelectorAll("[data-ilabel]").forEach((n) => {
       n.setAttribute("aria-label", t(n.dataset.ilabel));
       n.title = t(n.dataset.ilabel);
@@ -646,6 +654,12 @@
     w.append(sv);
     document.body.append(w);
   }
+  const sbx = document.querySelector(".sbox");
+  if (sbx && sbx.id === "sbox") sbx.addEventListener("submit", (e) => {
+    e.preventDefault();
+    try { sessionStorage.setItem("shabaka_q", sbx.elements.q.value.trim()); } catch (_) {}
+    location.href = "start.html?r=client";
+  });
   const qs = new URLSearchParams(location.search);
   if (hasWz && qs.get("r")) setRole(qs.get("r") === "freelancer" ? "freelancer" : "client", ["web", "app", "custom"].includes(qs.get("cat")) ? qs.get("cat") : null, false);
   const cur = location.pathname.split("/").pop() || "index.html";
