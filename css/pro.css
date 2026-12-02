@@ -109,3 +109,6 @@ main>section:not(.sec):not(.hero2):first-of-type>.w>h2:first-child+.sub,main>sec
 .chmsg small.fo{opacity:1;font-weight:700}
 .chmsg.us small.fo{color:var(--ink)}
 .rsum .rrow>span:first-child{flex:1}
+
+.ract { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: stretch; }
+.ract .btn { flex: 1 1 160px; min-height: 44px; margin: 0; padding: 10px 14px; font-size: 14px; line-height: 1.3; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
