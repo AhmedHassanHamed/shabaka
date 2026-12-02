@@ -529,10 +529,13 @@
     const r = document.documentElement;
     r.lang = S.lang;
     r.dir = S.lang === "ar" ? "rtl" : "ltr";
+    const pg = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
     document.title =
-      S.lang === "ar"
-        ? "شبكة | Shabaka — مستقلون عرب بأعمال تمت مراجعتها"
-        : "Shabaka — Arab freelancers with reviewed portfolios";
+      pg !== "index" && D.ar["ex_" + pg + "_t"]
+        ? t("ex_" + pg + "_t") + " | Shabaka"
+        : S.lang === "ar"
+          ? "شبكة | Shabaka — تنفيذ مواقع ومتاجر بإشراف أحمد حسن"
+          : "Shabaka — websites and stores, delivered under Ahmed Hassan's supervision";
     if (S.theme) r.dataset.theme = S.theme;
     else r.removeAttribute("data-theme");
     document.querySelectorAll("[data-i18n]").forEach((n) => {
