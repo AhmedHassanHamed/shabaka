@@ -79,5 +79,31 @@
     };
     document.getElementById("rform").append(f);
   }
-  form(); load();
+  let AD = null; try { AD = JSON.parse(localStorage.getItem("shabaka_admin") || "null"); } catch (e) {}
+  async function aapi(path, o) {
+    if (AD.expires_at - 60 < Date.now() / 1000) { try { const r = await fetch(U + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: K, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: AD.refresh_token }) }); const j = await r.json(); if (r.ok) { AD = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at }; localStorage.setItem("shabaka_admin", JSON.stringify(AD)); } } catch (e) {} }
+    o = o || {}; const r = await fetch(U + path, { method: o.method || "GET", headers: { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + AD.access_token }, body: o.body ? JSON.stringify(o.body) : undefined });
+    if (!r.ok) throw new Error(r.status); const t = await r.text(); return t ? JSON.parse(t) : null;
+  }
+  const ST = { pending: "بانتظار المراجعة", approved: "منشور", rejected: "مرفوض" };
+  async function admin() {
+    let pn = document.getElementById("radm");
+    if (!pn) { pn = el("div", "radm"); pn.id = "radm"; const sm = document.getElementById("rsum"); sm.parentNode.insertBefore(pn, sm); }
+    let rows; try { rows = (await aapi("/rest/v1/reviews?select=*&order=id.desc&limit=100")) || []; } catch (e) { return; }
+    rows.sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
+    pn.textContent = ""; const pend = rows.filter((r) => r.status === "pending").length;
+    pn.append(el("h3", "", "إدارة التقييمات (للمدير فقط) · " + pend + " بانتظار المراجعة"));
+    if (!rows.length) pn.append(el("p", "tk", "لا توجد تقييمات مُرسلة بعد."));
+    rows.forEach((r) => {
+      const c = el("div", "rcard"); c.append(el("strong", "", r.name + (r.project ? " · " + r.project : "")), el("div", "st", ST[r.status] || r.status));
+      T.cats.forEach((n, i) => c.append(el("div", "", n + ": " + r["r" + (i + 1)] + " / 5"))); c.append(el("p", "", r.comment));
+      const ta = el("textarea"); ta.rows = 2; ta.maxLength = 600; ta.placeholder = "ردّ شبكة (اختياري، يظهر تحت التقييم)"; ta.value = r.reply || ""; c.append(ta);
+      const act = (st, lbl, cls) => { const b = el("button", cls, lbl); b.type = "button"; b.onclick = async () => { try { await aapi("/rest/v1/reviews?id=eq." + r.id, { method: "PATCH", body: { status: st, reply: ta.value.trim() || null } }); await admin(); load(); } catch (e) { b.textContent = "فشل"; } }; return b; };
+      c.append(act("approved", r.status === "approved" ? "حفظ الرد" : "نشر", "btn"), act("rejected", "رفض", "btn o"));
+      const dl = el("button", "btn o", "حذف"); dl.type = "button"; dl.onclick = async () => { if (!confirm("حذف نهائي؟")) return; try { await aapi("/rest/v1/reviews?id=eq." + r.id, { method: "DELETE" }); await admin(); load(); } catch (e) {} }; c.append(dl);
+      pn.append(c);
+    });
+  }
+  if (AD && AD.access_token) { admin(); } else form();
+  load();
 })();
