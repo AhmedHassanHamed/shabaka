@@ -19,7 +19,7 @@
     l = l || S.lang;
     return (D[l] && D[l][k]) || D.ar[k] || k;
   };
-  const CATS = ["web", "design"];
+  const CATS = ["web", "app", "custom"];
   const BANDS = [
     [5, 10],
     [10, 25],
@@ -31,7 +31,7 @@
   ];
   const bl = (b) => (b[1] ? "$" + b[0] + " – $" + b[1] : "$" + b[0] + "+");
   const half = (n) => "$" + +(n / 2).toFixed(2);
-  const catO = [["web", "cat_web"]],
+  const catO = [["web", "cat_web"], ["app", "cat_app"], ["custom", "cat_custom"]],
     bandO = BANDS.map((b, i) => [String(i), null, bl(b)]);
   const F = {
     cat: { n: "cat", l: "f_cat", type: "select", o: catO, req: 1 },
@@ -476,9 +476,7 @@
         E("h3", "", t("cat_" + c)),
         E("p", "", t("cd_" + c)),
       );
-      if (c !== "web") {
-        d.append(E("span", "tk", t("soon")));
-      } else {
+      {
         const b = E(
           "button",
           "link",
@@ -534,8 +532,8 @@
       pg !== "index" && D.ar["ex_" + pg + "_t"]
         ? t("ex_" + pg + "_t") + " | Shabaka"
         : S.lang === "ar"
-          ? "شبكة | Shabaka — تنفيذ مواقع ومتاجر بإشراف أحمد حسن"
-          : "Shabaka — websites and stores, delivered under Ahmed Hassan's supervision";
+          ? "شبكة | Shabaka — تنفيذ مشاريع البرمجة بإشراف أحمد حسن"
+          : "Shabaka — programming projects, delivered under Ahmed Hassan's supervision";
     if (S.theme) r.dataset.theme = S.theme;
     else r.removeAttribute("data-theme");
     document.querySelectorAll("[data-i18n]").forEach((n) => {
@@ -641,7 +639,7 @@
     document.body.append(w);
   }
   const qs = new URLSearchParams(location.search);
-  if (hasWz && qs.get("r")) setRole(qs.get("r") === "freelancer" ? "freelancer" : "client", qs.get("cat") === "web" ? "web" : null, false);
+  if (hasWz && qs.get("r")) setRole(qs.get("r") === "freelancer" ? "freelancer" : "client", ["web", "app", "custom"].includes(qs.get("cat")) ? qs.get("cat") : null, false);
   const cur = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll("#nav a").forEach((x) => {
     if (x.getAttribute("href") === cur) x.setAttribute("aria-current", "true");
