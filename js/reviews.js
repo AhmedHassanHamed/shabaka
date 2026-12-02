@@ -52,10 +52,11 @@
       const c = el("div", "rcard"); c.id = "r-" + r.id; const hd = el("div", "rhead"); hd.append(el("strong", "", r.name), el("small", "", (r.project ? r.project + " · " : "") + new Date(r.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG", { year: "numeric", month: "long" }))); c.append(hd);
       [1, 2, 3, 4, 5, 6].forEach((i) => { const w = el("div", "rrow"); w.append(el("span", "", T.cats[i - 1]), stars(r["r" + i])); c.append(w); });
       c.append(el("p", "", r.comment));
-      if (r.source_url && /^https:\/\/mostaql\.com\//.test(r.source_url)) { const sp = el("p", "rsrc"); const l = el("a", "", lang === "en" ? "Original review on Mostaql" : "التقييم الأصلي على مستقل"); l.href = r.source_url; l.target = "_blank"; l.rel = "noopener noreferrer"; sp.append(l); c.append(sp); }
-      if (r.source_url && r.name === "فيصل س.") { const pv = el("p", "rsrc"); const b = el("a", "btn o", lang === "en" ? "Preview the store" : "معاينة المتجر"); b.href = "https://logitex.sa/"; b.target = "_blank"; b.rel = "noopener noreferrer"; pv.append(b); c.append(pv); }
       if (r.reply) { const rp = el("div", "rreply"); rp.append(el("strong", "", T.reply), el("p", "", r.reply)); c.append(rp); }
-      const cp = el("button", "btn o rcopy", T.copy); cp.type = "button"; cp.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + "#r-" + r.id); cp.textContent = T.copied; } catch (e) {} }; c.append(cp);
+      const ac = el("div", "ract");
+      if (r.source_url && /^https:\/\/mostaql\.com\//.test(r.source_url)) { const l = el("a", "btn o", lang === "en" ? "Original review on Mostaql" : "التقييم الأصلي على مستقل"); l.href = r.source_url; l.target = "_blank"; l.rel = "noopener noreferrer"; ac.append(l); }
+      if (r.source_url && r.name === "فيصل س.") { const b = el("a", "btn o", lang === "en" ? "Preview the store" : "معاينة المتجر"); b.href = "https://logitex.sa/"; b.target = "_blank"; b.rel = "noopener noreferrer"; ac.append(b); }
+      const cp = el("button", "btn o rcopy", T.copy); cp.type = "button"; cp.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + "#r-" + r.id); cp.textContent = T.copied; } catch (e) {} }; ac.append(cp); c.append(ac);
       box.append(c);
     });
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
