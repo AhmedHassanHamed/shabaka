@@ -13,7 +13,7 @@
   }
   async function api(path, o) {
     o = o || {};
-    const r = await fetch(U + path, { method: o.method || "GET", headers: { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + (o.anon || !sess ? K : sess.access_token) }, body: o.body ? JSON.stringify(o.body) : undefined });
+    const r = await fetch(U + path, { method: o.method || "GET", headers: Object.assign({ apikey: K, "Content-Type": "application/json" }, o.anon || !sess ? (K.startsWith("eyJ") ? { Authorization: "Bearer " + K } : {}) : { Authorization: "Bearer " + sess.access_token }), body: o.body ? JSON.stringify(o.body) : undefined });
     if (!r.ok) throw new Error(r.status);
     const t = await r.text(); return t ? JSON.parse(t) : null;
   }
