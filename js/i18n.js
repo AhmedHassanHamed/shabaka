@@ -282,7 +282,7 @@ window.I18N = {
     p2t: "Review before delivery",
     p2d: "The Shabaka team checks the work against the agreement before it reaches you, and fixes gaps.",
     p3t: "The rest before the final files",
-    p3d: "After you approve the result you pay the rest and we hand over the final files.",
+    p3d: "If you chose to pay in parts, you pay the rest after you approve the result and we hand over the final files. If you paid in full upfront, we hand them over as soon as you approve.",
     bands_t: "Budget ranges in USD (approximate; the final price is written in our quote)",
     fc_t: "For clients",
     fc_d: "The final price and timeline are written in one quote before any payment. Major changes outside the agreement are priced before we do them.",
