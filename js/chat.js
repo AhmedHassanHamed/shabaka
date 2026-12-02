@@ -35,6 +35,17 @@
     const r = await api("/auth/v1/signup", { method: "POST", auth: false, body: { data: {} } });
     sess = { access_token: r.access_token, refresh_token: r.refresh_token, expires_at: r.expires_at, uid: r.user.id }; save();
   }
+  const setBadge = (n) => ["imsg", "inot"].forEach((id) => { const a = document.getElementById(id); if (!a) return; let b = a.querySelector(".nb"); if (!b) { b = el("span", "nb"); a.append(b); } b.hidden = n < 1; b.textContent = n > 9 ? "9+" : String(n); });
+  const NT = lang === "en" ? { t: "New reply from Shabaka", o: "Open Messages" } : { t: "رد جديد من شبكة", o: "فتح الرسائل" };
+  function renderNotifs(ms) {
+    const box = document.getElementById("notiflist"); if (!box) return;
+    box.textContent = ""; const em = document.getElementById("nempty"); if (em) em.hidden = ms.length > 0;
+    ms.forEach((m) => { const a = el("a", "nitem" + (m.read ? "" : " un")); a.href = "messages.html"; a.append(el("strong", "", NT.t), el("span", "", m.body.length > 90 ? m.body.slice(0, 90) + "..." : m.body), el("small", "", new Date(m.created_at).toLocaleString(lang === "en" ? "en-GB" : "ar-EG"))); box.append(a); });
+  }
+  async function unreadOnce() {
+    if (!sess) return;
+    try { await session(); const ms = await api("/rest/v1/messages?select=id,body,created_at,read&sender=eq.admin&order=id.desc&limit=30"); setBadge((ms || []).filter((m) => !m.read).length); renderNotifs(ms || []); } catch (e) {}
+  }
   const fab = el("button", "chfab"), badge = el("span", "chbadge"), panel = el("div", "chpanel");
   fab.type = "button"; fab.setAttribute("aria-label", T.open);
   const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
@@ -55,7 +66,7 @@
   panel.append(head, list, info, er, form, pv);
   const pageEl = document.getElementById("chatpage");
   if (pageEl) { open = true; panel.hidden = false; panel.classList.add("chinline"); cls.hidden = true; pageEl.append(panel); }
-  else return;
+  else { unreadOnce(); setInterval(() => { if (!document.hidden) unreadOnce(); }, 20000); return; }
   function add(m) {
     if (m.id <= lastId) return; lastId = m.id;
     const b = el("div", "chmsg " + (m.sender === "admin" ? "us" : "me"));
@@ -63,13 +74,13 @@
     if (m.sender === "admin" && !m.read) { if (open) mark(); else { unread++; show(); } }
     list.scrollTop = list.scrollHeight;
   }
-  function show() { badge.hidden = unread < 1; badge.textContent = unread > 9 ? "9+" : String(unread); document.title = (unread ? "(" + unread + ") " : "") + document.title.replace(/^\(\d+\) /, ""); }
+  function show() { setBadge(unread); badge.hidden = unread < 1; badge.textContent = unread > 9 ? "9+" : String(unread); document.title = (unread ? "(" + unread + ") " : "") + document.title.replace(/^\(\d+\) /, ""); }
   async function mark() { try { await api("/rest/v1/rpc/mark_read", { method: "POST", body: { c: conv.id } }); } catch (e) {} unread = 0; show(); }
   async function poll() {
     if (!sess) return;
     try {
       await session();
-      if (!conv) { const r = await api("/rest/v1/conversations?select=id,name,contact&limit=1"); if (r && r[0]) { conv = r[0]; info.hidden = true; } else return; }
+      if (!conv) { const r = await api("/rest/v1/conversations?select=id,name,contact&limit=1"); if (r && r[0]) { conv = r[0]; info.hidden = true; } else { unreadOnce(); setInterval(() => { if (!document.hidden) unreadOnce(); }, 20000); return; } }
       const ms = await api("/rest/v1/messages?select=id,sender,body,read&conversation_id=eq." + conv.id + "&id=gt." + lastId + "&order=id.asc&limit=100");
       (ms || []).forEach(add);
     } catch (e) {}
