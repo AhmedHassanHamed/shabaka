@@ -552,6 +552,14 @@
     $("#ce").hidden = !em;
     if (wa) $("#cw").href = "https://wa.me/" + C.whatsapp;
     if (em) $("#ce").href = "mailto:" + C.email;
+    document.querySelectorAll("[data-ilabel]").forEach((n) => {
+      n.setAttribute("aria-label", t(n.dataset.ilabel));
+      n.title = t(n.dataset.ilabel);
+    });
+    const cu = location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll("a.ic").forEach((n) => {
+      if (n.getAttribute("href") === cu) n.setAttribute("aria-current", "true");
+    });
     cats();
     wiz();
     sup();
