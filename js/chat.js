@@ -55,7 +55,7 @@
   panel.append(head, list, info, er, form, pv);
   const pageEl = document.getElementById("chatpage");
   if (pageEl) { open = true; panel.hidden = false; panel.classList.add("chinline"); cls.hidden = true; pageEl.append(panel); }
-  else document.body.append(fab, panel);
+  else return;
   function add(m) {
     if (m.id <= lastId) return; lastId = m.id;
     const b = el("div", "chmsg " + (m.sender === "admin" ? "us" : "me"));
