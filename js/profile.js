@@ -79,7 +79,7 @@
     if (key === AK) { try { founder = (await raw("/rest/v1/rpc/is_admin", { method: "POST", body: {} })) === true; } catch (e) {} }
     const ttl = el("span", "pfttl", "مؤسس شبكة");
     const card = el("div", "pfcard" + (founder ? " founder" : "")), av = el("div", "pfav"), info = el("div"), nm = el("strong", "", ""), em = el("small", "", me.email || ""), bio = el("p", "", ""), chips = el("div", "pfchips");
-    info.append(nm, el("br"), em, bio, chips); if (founder) nm.after(ttl); card.append(av, info);
+    info.append(nm, bio, chips); if (founder) nm.after(ttl); card.append(av, info);
     const draw = (name, b, sk) => {
       av.textContent = ""; if (avatar) { const im = el("img"); im.src = avatar; im.alt = ""; av.append(im); } else av.textContent = ((name || me.email || "?").trim()[0] || "?").toUpperCase();
       nm.textContent = name || (founder ? "أحمد حسن" : "بدون اسم بعد"); bio.textContent = b || "أضف نبذة عنك."; chips.textContent = "";
