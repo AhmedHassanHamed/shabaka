@@ -99,7 +99,7 @@ main>section:not(.sec):not(.hero2):first-of-type>.w>h2:first-child+.sub,main>sec
 .feat.f2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:820px){.feat.f2{grid-template-columns:1fr}}
 .pm span.pmsoon{opacity:.65;font-weight:600}
-.pfttl{display:inline-block;margin-inline-start:.6rem;background:linear-gradient(135deg,#e8a317,#f6c453);color:#3a2a00;font-weight:800;font-size:.8rem;padding:.15rem .7rem;border-radius:999px;vertical-align:middle}
+.pfttl{display:block;width:fit-content;margin:.35rem 0 .2rem;background:linear-gradient(135deg,#e8a317,#f6c453);color:#3a2a00;font-weight:800;font-size:.8rem;padding:.15rem .7rem;border-radius:999px;vertical-align:middle}
 .pfcard.founder{border:1.5px solid #e8a317;background:linear-gradient(180deg,rgba(232,163,23,.08),transparent 60%),var(--card)}
 .pfcard.founder .pfav{box-shadow:0 0 0 3px #e8a317}
 .pfacts{margin:1rem 0 .4rem}
