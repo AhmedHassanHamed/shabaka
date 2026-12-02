@@ -993,3 +993,5 @@ nav { flex-wrap: wrap; }
 .rcopy { margin-top: 8px; }
 .radm textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; margin: 6px 0; }
 .radm .st { font-weight: 700; }
+.adbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.adright { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
