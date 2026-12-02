@@ -55,11 +55,13 @@
       try {
         convs = (await aapi("/rest/v1/conversations?select=id,name,contact,last_message_at&order=last_message_at.desc&limit=100")) || [];
         const ms = (await aapi("/rest/v1/messages?select=conversation_id&sender=eq.visitor&read=eq.false&limit=1000")) || [];
+        const lm = (await aapi("/rest/v1/messages?select=conversation_id,body,sender&order=id.desc&limit=300")) || [];
+        const pv = {}; lm.forEach((m) => { if (!pv[m.conversation_id]) pv[m.conversation_id] = (m.sender === "visitor" ? "" : "أنت: ") + m.body; });
         const un = {}; ms.forEach((m) => (un[m.conversation_id] = (un[m.conversation_id] || 0) + 1));
         let total = 0; Object.keys(un).forEach((k) => (total += un[k]));
         if (!first && total > tot) { try { new Notification("رسالة جديدة في شبكة"); } catch (e) {} } tot = total; first = false;
         side.textContent = "";
-        convs.forEach((c) => { const b = el("button", "adc" + (cur === c.id ? " on" : ""), (c.name || "زائر") + (c.contact ? " · " + c.contact : "") + (un[c.id] ? " (" + un[c.id] + ")" : "")); b.type = "button"; b.onclick = () => { cur = c.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); }; side.append(b); });
+        convs.forEach((c) => { const nm = c.name || c.contact || ("زائر #" + c.id.slice(0, 4)); const pr = (pv[c.id] || "").replace(/\s+/g, " "); const b = el("div", "adc" + (cur === c.id ? " on" : "")); const t1 = el("strong", "", nm + (c.name && c.contact ? " · " + c.contact : "") + (un[c.id] ? " (" + un[c.id] + ")" : "")); const t2 = el("small", "adp", pr.length > 45 ? pr.slice(0, 45) + "..." : pr); const t3 = el("small", "adp", c.last_message_at ? fmt(c.last_message_at) : ""); const dl = el("button", "addel", "حذف"); dl.type = "button"; dl.onclick = async (ev) => { ev.stopPropagation(); if (!confirm("حذف هذه المحادثة نهائيًا مع كل رسائلها؟")) return; try { await aapi("/rest/v1/conversations?id=eq." + c.id, { method: "DELETE" }); if (cur === c.id) { cur = null; main.textContent = ""; main.dataset.last = 0; } await loadInbox(); } catch (x) { alert("تعذّر الحذف"); } }; b.append(t1, t2, t3, dl); b.onclick = () => { cur = c.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); }; side.append(b); });
         if (!cur && convs.length) { const h = (location.hash.match(/^#c-([0-9a-f-]{36})$/) || [])[1]; const pick = convs.find((c) => c.id === h) || convs[0]; cur = pick.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); return; }
         if (cur) await thread();
         counts().catch(() => {});
