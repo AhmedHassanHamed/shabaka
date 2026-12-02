@@ -1,15 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ahmedhassanhamed.github.io/shabaka/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://ahmedhassanhamed.github.io/shabaka/join.html</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://ahmedhassanhamed.github.io/shabaka/</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/services.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/how.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/pricing.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/start.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/safety.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/faq.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/about.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/contact.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/join.html</loc></url><url><loc>https://ahmedhassanhamed.github.io/shabaka/agreement.html</loc></url></urlset>
