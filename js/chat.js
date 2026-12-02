@@ -30,6 +30,14 @@
     }
     try { await refresh(); const ok = await aapi("/rest/v1/rpc/is_admin", { method: "POST", body: {} }); if (ok !== true) return false; } catch (e) { if (e.status === 401 || e.status === 403) return false; }
     const setBadge = (id, n) => { const a = document.getElementById(id); if (!a) return; let b = a.querySelector(".nb"); if (!b) { b = el("span", "nb"); a.append(b); } b.hidden = n < 1; b.textContent = n > 9 ? "9+" : String(n); };
+    let swr = null; try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then((r) => (swr = r)).catch(() => {}); } catch (e) {}
+    const canN = () => "Notification" in window;
+    async function ping(t, b, url) {
+      if (!canN() || Notification.permission !== "granted") return false;
+      const o = { body: b || "", icon: "assets/favicon.svg", tag: "shabaka-msg", data: { url: url || "messages.html" } };
+      try { const r = swr || (navigator.serviceWorker && (await navigator.serviceWorker.getRegistration())); if (r && r.showNotification) { await r.showNotification(t, o); return true; } } catch (e) {}
+      try { new Notification(t, o); return true; } catch (e) { return false; }
+    }
     let lastUn = 0;
     async function counts() {
       if (!(await refresh())) return null;
@@ -37,6 +45,11 @@
       let pr = []; try { pr = (await aapi("/rest/v1/reviews?select=id,name,created_at&status=eq.pending&order=id.desc&limit=50")) || []; } catch (e) {}
       setBadge("imsg", um.length); setBadge("inot", um.length + pr.length);
       document.title = (um.length + pr.length ? "(" + (um.length + pr.length) + ") " : "") + document.title.replace(/^\(\d+\) /, "");
+      try {
+        const top = um.length ? um[0].id : 0, seenId = localStorage.getItem("shabaka_nid");
+        if (seenId === null) localStorage.setItem("shabaka_nid", String(top));
+        else if (top > +seenId) { localStorage.setItem("shabaka_nid", String(top)); const m = um[0]; ping("رسالة جديدة في شبكة", m.body.length > 80 ? m.body.slice(0, 80) + "..." : m.body, "messages.html#c-" + m.conversation_id); }
+      } catch (e) {}
       return { um, pr };
     }
     const fmt = (d) => new Date(d).toLocaleString("ar-EG");
@@ -59,7 +72,7 @@
         const pv = {}; lm.forEach((m) => { if (!pv[m.conversation_id]) pv[m.conversation_id] = (m.sender === "visitor" ? "" : "أنت: ") + m.body; });
         const un = {}; ms.forEach((m) => (un[m.conversation_id] = (un[m.conversation_id] || 0) + 1));
         let total = 0; Object.keys(un).forEach((k) => (total += un[k]));
-        if (!first && total > tot) { try { new Notification("رسالة جديدة في شبكة"); } catch (e) {} } tot = total; first = false;
+        tot = total; first = false;
         side.textContent = "";
         convs.forEach((c) => { const nm = c.name || c.contact || ("زائر #" + c.id.slice(0, 4)); const pr = (pv[c.id] || "").replace(/\s+/g, " "); const b = el("div", "adc" + (cur === c.id ? " on" : "")); const t1 = el("strong", "", nm + (c.name && c.contact ? " · " + c.contact : "") + (un[c.id] ? " (" + un[c.id] + ")" : "")); const t2 = el("small", "adp", pr.length > 45 ? pr.slice(0, 45) + "..." : pr); const t3 = el("small", "adp", c.last_message_at ? fmt(c.last_message_at) : ""); const dl = el("button", "addel", "حذف"); dl.type = "button"; dl.onclick = async (ev) => { ev.stopPropagation(); if (!confirm("حذف هذه المحادثة نهائيًا مع كل رسائلها؟")) return; try { await aapi("/rest/v1/conversations?id=eq." + c.id, { method: "DELETE" }); if (cur === c.id) { cur = null; main.textContent = ""; main.dataset.last = 0; } await loadInbox(); } catch (x) { alert("تعذّر الحذف"); } }; b.append(t1, t2, t3, dl); b.onclick = () => { cur = c.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); }; side.append(b); });
         if (!cur && convs.length) { const h = (location.hash.match(/^#c-([0-9a-f-]{36})$/) || [])[1]; const pick = convs.find((c) => c.id === h) || convs[0]; cur = pick.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); return; }
@@ -76,7 +89,9 @@
     if (host) {
       host.textContent = "";
       const bar = el("div", "adbar"), en = el("button", "btn o", "فعّل إشعارات المتصفح"), out = el("button", "btn o", "تسجيل خروج المدير"); en.type = out.type = "button";
-      en.onclick = () => { try { Notification.requestPermission(); } catch (e) {} };
+      const st = () => { if (!canN()) { en.textContent = "المتصفح لا يدعم الإشعارات"; en.disabled = true; } else if (Notification.permission === "granted") en.textContent = "الإشعارات مفعّلة ✓ (اضغط لتجربة إشعار)"; else if (Notification.permission === "denied") en.textContent = "الإشعارات محجوبة: افتح إعدادات الموقع بجانب الرابط وفعّلها"; else en.textContent = "فعّل إشعارات المتصفح"; };
+      en.onclick = async () => { try { if (canN() && Notification.permission === "default") await Notification.requestPermission(); } catch (e) {} st(); if (canN() && Notification.permission === "granted") { const ok = await ping("شبكة", "الإشعارات تعمل. ستصلك رسائل الزوار الجديدة طالما الموقع مفتوح في المتصفح."); if (!ok) en.textContent = "تعذّر عرض الإشعار على هذا الجهاز"; } };
+      st();
       out.onclick = () => { localStorage.removeItem(AK); location.reload(); }; bar.append(el("strong", "", "صندوق الرسائل (للمدير فقط)"), en, out);
       const f = el("form", "chform"), i = el("input"), sb = el("button", "btn", "إرسال"); i.maxLength = 1000; i.required = true; i.placeholder = "ردّك"; sb.type = "submit"; f.append(i, sb);
       f.onsubmit = async (e) => { e.preventDefault(); if (!cur) return; try { await aapi("/rest/v1/messages", { method: "POST", body: { conversation_id: cur, sender: "admin", body: i.value.trim() } }); i.value = ""; await thread(); } catch (x) {} };
