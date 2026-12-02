@@ -6,8 +6,8 @@
   let lang = "ar";
   try { if (JSON.parse(localStorage.getItem("shabaka") || "{}").lang === "en") lang = "en"; } catch (e) {}
   const T = {
-    ar: { open: "دردشة", title: "تحدّث مع شبكة", hi: "اكتب رسالتك وسنرد عليك هنا. لا تكتب كلمات مرور أو بيانات بطاقات.", ph: "اكتب رسالة...", send: "إرسال", name: "اسمك (اختياري)", contact: "واتساب أو بريد للرد إن غادرت (اختياري)", close: "إغلاق", err: "تعذر الإرسال. حاول لاحقًا.", sent: "تم", you: "أنت", us: "شبكة", priv: "نحفظ رسالتك لنرد عليك، ويمكنك طلب حذفها." },
-    en: { open: "Chat", title: "Chat with Shabaka", hi: "Write your message and we will reply here. Never type passwords or card details.", ph: "Write a message...", send: "Send", name: "Your name (optional)", contact: "WhatsApp or email so we can reach you if you leave (optional)", close: "Close", err: "Could not send. Try again later.", sent: "Sent", you: "You", us: "Shabaka", priv: "We store your message to reply, and you can ask us to delete it." },
+    ar: { open: "دردشة", title: "تحدّث مع شبكة", hi: "اكتب رسالتك وسنرد عليك هنا. لا تكتب كلمات مرور أو بيانات بطاقات.", ph: "اكتب رسالة...", send: "إرسال", name: "اسمك (اختياري)", contact: "واتساب أو بريد للرد إن غادرت (اختياري)", close: "إغلاق", err: "تعذر الإرسال. حاول لاحقًا.", sent: "تم", you: "أنت", us: "شبكة", fn: "أحمد حسن", fd: "مؤسس شبكة", priv: "نحفظ رسالتك لنرد عليك، ويمكنك طلب حذفها." },
+    en: { open: "Chat", title: "Chat with Shabaka", hi: "Write your message and we will reply here. Never type passwords or card details.", ph: "Write a message...", send: "Send", name: "Your name (optional)", contact: "WhatsApp or email so we can reach you if you leave (optional)", close: "Close", err: "Could not send. Try again later.", sent: "Sent", you: "You", us: "Shabaka", fn: "Ahmed Hassan", fd: "Founder of Shabaka", priv: "We store your message to reply, and you can ask us to delete it." },
   }[lang];
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   try {
@@ -91,7 +91,7 @@
     async function thread() {
       const last = +(main.dataset.last || 0);
       const ms = (await aapi("/rest/v1/messages?select=id,sender,body&conversation_id=eq." + cur + "&id=gt." + last + "&order=id.asc&limit=200")) || [];
-      ms.forEach((m) => { main.append(el("div", "chmsg " + (m.sender === "admin" ? "me" : "us"), m.body)); main.dataset.last = m.id; });
+      ms.forEach((m) => { const d = el("div", "chmsg " + (m.sender === "admin" ? "me" : "us")); if (m.sender === "admin") { const sm = el("small", "fo", "أحمد حسن"); sm.append(el("span", "fdb", "مؤسس شبكة")); d.append(sm); } d.append(el("span", "", m.body)); main.append(d); main.dataset.last = m.id; });
       if (ms.length) { main.scrollTop = main.scrollHeight; aapi("/rest/v1/rpc/mark_read", { method: "POST", body: { c: cur } }).catch(() => {}); }
     }
     if (host) {
@@ -171,7 +171,7 @@
   function add(m) {
     if (m.id <= lastId) return; lastId = m.id;
     const b = el("div", "chmsg " + (m.sender === "admin" ? "us" : "me"));
-    b.append(el("small", "", m.sender === "admin" ? T.us : T.you), el("span", "", m.body)); list.append(b);
+    const sm = el("small", m.sender === "admin" ? "fo" : "", m.sender === "admin" ? T.fn : T.you); if (m.sender === "admin") sm.append(el("span", "fdb", T.fd)); b.append(sm, el("span", "", m.body)); list.append(b);
     if (m.sender === "admin" && !m.read) { if (open) mark(); else { unread++; show(); } }
     list.scrollTop = list.scrollHeight;
   }
