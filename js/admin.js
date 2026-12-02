@@ -55,6 +55,23 @@
     (ms || []).forEach((m) => { const b = el("div", "chmsg " + (m.sender === "admin" ? "me" : "us"), m.body); main.append(b); main.dataset.last = m.id; });
     if ((ms || []).length) { main.scrollTop = main.scrollHeight; api("/rest/v1/rpc/mark_read", { method: "POST", body: { c: cur } }).catch(() => {}); }
   }
+  const CATS = ["الاحترافية بالتعامل", "التواصل والمتابعة", "جودة العمل المسلَّم", "الخبرة بمجال المشروع", "التسليم في الموعد", "التعامل معنا مرّة أخرى"];
+  const ST = { pending: "بانتظار المراجعة", approved: "منشور", rejected: "مرفوض" };
+  async function reviews() {
+    const rv = document.getElementById("radm"); if (!rv) return;
+    let rows; try { rows = (await api("/rest/v1/reviews?select=*&order=id.desc&limit=100")) || []; } catch (e) { rv.textContent = "تعذر تحميل التقييمات."; return; }
+    rv.textContent = ""; const pend = rows.filter((r) => r.status === "pending").length;
+    const hd = el("h2", "", "التقييمات (" + pend + " بانتظار المراجعة)"), rf = el("button", "btn o", "تحديث"); rf.type = "button"; rf.onclick = reviews; rv.append(hd, rf);
+    rows.forEach((r) => {
+      const c = el("div", "rcard"); c.append(el("strong", "", r.name + (r.project ? " · " + r.project : "")), el("div", "st", ST[r.status] || r.status));
+      CATS.forEach((n, i) => c.append(el("div", "", n + ": " + r["r" + (i + 1)] + " / 5"))); c.append(el("p", "", r.comment));
+      const ta = el("textarea"); ta.rows = 2; ta.maxLength = 600; ta.placeholder = "ردّ شبكة (اختياري، يظهر تحت التقييم)"; ta.value = r.reply || ""; c.append(ta);
+      const act = (st, lbl, cls) => { const b = el("button", cls, lbl); b.type = "button"; b.onclick = async () => { try { await api("/rest/v1/reviews?id=eq." + r.id, { method: "PATCH", body: { status: st, reply: ta.value.trim() || null } }); reviews(); } catch (e) { b.textContent = "فشل"; } }; return b; };
+      c.append(act("approved", r.status === "approved" ? "حفظ الرد" : "نشر", "btn"), act("rejected", "رفض", "btn o"));
+      const dl = el("button", "btn o", "حذف"); dl.type = "button"; dl.onclick = async () => { if (!confirm("حذف نهائي؟")) return; try { await api("/rest/v1/reviews?id=eq." + r.id, { method: "DELETE" }); reviews(); } catch (e) {} }; c.append(dl);
+      rv.append(c);
+    });
+  }
   function start() {
     app.textContent = ""; app.append(el("h1", "", "صندوق رسائل شبكة"));
     const en = el("button", "btn o", "فعّل إشعارات المتصفح"); en.type = "button"; en.onclick = () => { try { Notification.requestPermission(); } catch (e) {} };
@@ -62,6 +79,7 @@
     f.onsubmit = async (e) => { e.preventDefault(); if (!cur) return; try { await api("/rest/v1/messages", { method: "POST", body: { conversation_id: cur, sender: "admin", body: i.value.trim() } }); i.value = ""; await thread(); } catch (x) {} };
     const wrap = el("div", "adwrap"); wrap.append(side, el("div", "adright"));
     wrap.lastChild.append(main, f); app.append(en, wrap);
+    const rv = el("div", "radm"); rv.id = "radm"; app.append(rv); reviews();
     load(); setInterval(() => { if (!document.hidden) load(); }, 6000);
   }
   if (sess) start(); else login();
