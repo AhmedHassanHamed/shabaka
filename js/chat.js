@@ -10,6 +10,82 @@
     en: { open: "Chat", title: "Chat with Shabaka", hi: "Write your message and we will reply here. Never type passwords or card details.", ph: "Write a message...", send: "Send", name: "Your name (optional)", contact: "WhatsApp or email so we can reach you if you leave (optional)", close: "Close", err: "Could not send. Try again later.", sent: "Sent", you: "You", us: "Shabaka", priv: "We store your message to reply, and you can ask us to delete it." },
   }[lang];
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  let AS = null;
+  try { AS = JSON.parse(localStorage.getItem("shabaka_admin") || "null"); } catch (e) {}
+  if (AS && AS.access_token) {
+    adminInit().then((ok) => { if (ok === false) { localStorage.removeItem("shabaka_admin"); location.reload(); } });
+    return;
+  }
+  async function adminInit() {
+    const AK = "shabaka_admin"; let s = AS;
+    async function aapi(path, o) {
+      o = o || {};
+      const r = await fetch(U + path, { method: o.method || "GET", headers: Object.assign({ apikey: K, "Content-Type": "application/json" }, o.anon ? {} : { Authorization: "Bearer " + s.access_token }), body: o.body ? JSON.stringify(o.body) : undefined });
+      if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+      const t = await r.text(); return t ? JSON.parse(t) : null;
+    }
+    async function refresh() {
+      if (s.refresh_token === undefined || s.expires_at - 60 > Date.now() / 1000) return true;
+      try { const r = await aapi("/auth/v1/token?grant_type=refresh_token", { method: "POST", anon: true, body: { refresh_token: s.refresh_token } }); s = { access_token: r.access_token, refresh_token: r.refresh_token, expires_at: r.expires_at }; localStorage.setItem(AK, JSON.stringify(s)); return true; } catch (e) { return false; }
+    }
+    try { await refresh(); const ok = await aapi("/rest/v1/rpc/is_admin", { method: "POST", body: {} }); if (ok !== true) return false; } catch (e) { if (e.status === 401 || e.status === 403) return false; }
+    const setBadge = (id, n) => { const a = document.getElementById(id); if (!a) return; let b = a.querySelector(".nb"); if (!b) { b = el("span", "nb"); a.append(b); } b.hidden = n < 1; b.textContent = n > 9 ? "9+" : String(n); };
+    let lastUn = 0;
+    async function counts() {
+      if (!(await refresh())) return null;
+      const um = (await aapi("/rest/v1/messages?select=id,conversation_id,body,created_at&sender=eq.visitor&read=eq.false&order=id.desc&limit=100")) || [];
+      let pr = []; try { pr = (await aapi("/rest/v1/reviews?select=id,name,created_at&status=eq.pending&order=id.desc&limit=50")) || []; } catch (e) {}
+      setBadge("imsg", um.length); setBadge("inot", um.length + pr.length);
+      document.title = (um.length + pr.length ? "(" + (um.length + pr.length) + ") " : "") + document.title.replace(/^\(\d+\) /, "");
+      return { um, pr };
+    }
+    const fmt = (d) => new Date(d).toLocaleString("ar-EG");
+    function notifs(c) {
+      const box = document.getElementById("notiflist"); if (!box) return;
+      box.textContent = ""; const em = document.getElementById("nempty"); if (em) em.hidden = (c.um.length + c.pr.length) > 0;
+      const seen = {};
+      c.um.forEach((m) => { if (seen[m.conversation_id]) return; seen[m.conversation_id] = 1; const a = el("a", "nitem un"); a.href = "messages.html#c-" + m.conversation_id; a.append(el("strong", "", "رسالة جديدة من زائر"), el("span", "", m.body.length > 90 ? m.body.slice(0, 90) + "..." : m.body), el("small", "", fmt(m.created_at))); box.append(a); });
+      c.pr.forEach((r) => { const a = el("a", "nitem un"); a.href = "reviews.html"; a.append(el("strong", "", "تقييم جديد بانتظار المراجعة"), el("span", "", r.name), el("small", "", fmt(r.created_at))); box.append(a); });
+    }
+    const host = document.getElementById("chatpage");
+    let cur = null, convs = [], first = true, tot = 0;
+    const side = el("div", "adlist"), main = el("div", "admain");
+    async function loadInbox() {
+      if (!(await refresh())) return;
+      try {
+        convs = (await aapi("/rest/v1/conversations?select=id,name,contact,last_message_at&order=last_message_at.desc&limit=100")) || [];
+        const ms = (await aapi("/rest/v1/messages?select=conversation_id&sender=eq.visitor&read=eq.false&limit=1000")) || [];
+        const un = {}; ms.forEach((m) => (un[m.conversation_id] = (un[m.conversation_id] || 0) + 1));
+        let total = 0; Object.keys(un).forEach((k) => (total += un[k]));
+        if (!first && total > tot) { try { new Notification("رسالة جديدة في شبكة"); } catch (e) {} } tot = total; first = false;
+        side.textContent = "";
+        convs.forEach((c) => { const b = el("button", "adc" + (cur === c.id ? " on" : ""), (c.name || "زائر") + (c.contact ? " · " + c.contact : "") + (un[c.id] ? " (" + un[c.id] + ")" : "")); b.type = "button"; b.onclick = () => { cur = c.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); }; side.append(b); });
+        if (!cur && convs.length) { const h = (location.hash.match(/^#c-([0-9a-f-]{36})$/) || [])[1]; const pick = convs.find((c) => c.id === h) || convs[0]; cur = pick.id; main.dataset.last = 0; main.textContent = ""; loadInbox(); return; }
+        if (cur) await thread();
+        counts().catch(() => {});
+      } catch (e) {}
+    }
+    async function thread() {
+      const last = +(main.dataset.last || 0);
+      const ms = (await aapi("/rest/v1/messages?select=id,sender,body&conversation_id=eq." + cur + "&id=gt." + last + "&order=id.asc&limit=200")) || [];
+      ms.forEach((m) => { main.append(el("div", "chmsg " + (m.sender === "admin" ? "me" : "us"), m.body)); main.dataset.last = m.id; });
+      if (ms.length) { main.scrollTop = main.scrollHeight; aapi("/rest/v1/rpc/mark_read", { method: "POST", body: { c: cur } }).catch(() => {}); }
+    }
+    if (host) {
+      host.textContent = "";
+      const bar = el("div", "adbar"), en = el("button", "btn o", "فعّل إشعارات المتصفح"), out = el("button", "btn o", "تسجيل خروج المدير"); en.type = out.type = "button";
+      en.onclick = () => { try { Notification.requestPermission(); } catch (e) {} };
+      out.onclick = () => { localStorage.removeItem(AK); location.reload(); }; bar.append(el("strong", "", "صندوق الرسائل (للمدير فقط)"), en, out);
+      const f = el("form", "chform"), i = el("input"), sb = el("button", "btn", "إرسال"); i.maxLength = 1000; i.required = true; i.placeholder = "ردّك"; sb.type = "submit"; f.append(i, sb);
+      f.onsubmit = async (e) => { e.preventDefault(); if (!cur) return; try { await aapi("/rest/v1/messages", { method: "POST", body: { conversation_id: cur, sender: "admin", body: i.value.trim() } }); i.value = ""; await thread(); } catch (x) {} };
+      const wrap = el("div", "adwrap"), right = el("div", "adright"); right.append(main, f); wrap.append(side, right); host.append(bar, wrap);
+      loadInbox(); setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
+    } else {
+      const run = async () => { try { const c = await counts(); if (c) notifs(c); } catch (e) {} };
+      run(); setInterval(() => { if (!document.hidden) run(); }, 20000);
+    }
+    return true;
+  }
   let sess = null, conv = null, lastId = 0, open = false, unread = 0, timer = null;
   try { sess = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) {}
   const save = () => localStorage.setItem(SK, JSON.stringify(sess));
