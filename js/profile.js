@@ -75,22 +75,24 @@
     let me, row = null;
     try { me = await raw("/auth/v1/user"); } catch (e) { if (key === UK) localStorage.removeItem(UK); pick(); return loginView(); }
     try { const r = await raw("/rest/v1/profiles?select=*&user_id=eq." + me.id); row = r && r[0] || null; } catch (e) {}
-    let avatar = row && row.avatar || null;
-    const card = el("div", "pfcard"), av = el("div", "pfav"), info = el("div"), nm = el("strong", "", ""), em = el("small", "", me.email || ""), bio = el("p", "", ""), chips = el("div", "pfchips");
-    info.append(nm, el("br"), em, bio, chips); card.append(av, info);
+    let avatar = row && row.avatar || null, savedAv = avatar, founder = false;
+    if (key === AK) { try { founder = (await raw("/rest/v1/rpc/is_admin", { method: "POST", body: {} })) === true; } catch (e) {} }
+    const ttl = el("span", "pfttl", "مؤسس شبكة");
+    const card = el("div", "pfcard" + (founder ? " founder" : "")), av = el("div", "pfav"), info = el("div"), nm = el("strong", "", ""), em = el("small", "", me.email || ""), bio = el("p", "", ""), chips = el("div", "pfchips");
+    info.append(nm, el("br"), em, bio, chips); if (founder) nm.after(ttl); card.append(av, info);
     const draw = (name, b, sk) => {
       av.textContent = ""; if (avatar) { const im = el("img"); im.src = avatar; im.alt = ""; av.append(im); } else av.textContent = ((name || me.email || "?").trim()[0] || "?").toUpperCase();
-      nm.textContent = name || "بدون اسم بعد"; bio.textContent = b || "أضف نبذة عنك."; chips.textContent = "";
-      String(sk || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean).slice(0, 20).forEach((x) => chips.append(el("span", "", x)));
+      nm.textContent = name || (founder ? "أحمد حسن" : "بدون اسم بعد"); bio.textContent = b || "أضف نبذة عنك."; chips.textContent = "";
+      if (!founder) String(sk || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean).slice(0, 20).forEach((x) => chips.append(el("span", "", x)));
     };
     const f = el("form", "pfform"), mk = (lbl, node) => { const l = el("label", "", lbl); l.append(node); return l; };
     const dn = el("input"), bi = el("textarea"), sk = el("input"), ph = el("input"), msg = el("p", "pfmsg");
     dn.maxLength = 60; dn.value = row && row.display_name || ""; bi.maxLength = 600; bi.rows = 5; bi.value = row && row.bio || ""; sk.maxLength = 300; sk.placeholder = "مثال: HTML, CSS, WordPress"; sk.value = row && row.skills || "";
     ph.type = "file"; ph.accept = "image/png,image/jpeg,image/webp,image/gif";
     msg.setAttribute("aria-live", "polite");
-    const sv = el("button", "btn", "حفظ"), rm = el("button", "btn o", "حذف الصورة"), out = el("button", "btn o", "تسجيل الخروج"); sv.type = "submit"; rm.type = out.type = "button";
-    const row2 = el("div", "pfrow"); row2.append(sv, rm); if (key === UK) row2.append(out);
-    f.append(mk("الاسم", dn), mk("نبذة عنك", bi), mk("المهارات (افصل بينها بفاصلة)", sk), mk("الصورة", ph), row2, msg);
+    const cancel = el("button", "btn o", "إلغاء"), sv = el("button", "btn", "حفظ"), rm = el("button", "btn o", "حذف الصورة"), out = el("button", "btn o", "تسجيل الخروج"); sv.type = "submit"; rm.type = out.type = cancel.type = "button";
+    const row2 = el("div", "pfrow"); row2.append(sv, rm, cancel);
+    f.append(mk("الاسم", dn), mk("نبذة عنك", bi)); if (!founder) f.append(mk("المهارات (افصل بينها بفاصلة)", sk)); f.append(mk("الصورة", ph), row2, msg);
     const upd = () => draw(dn.value.trim(), bi.value.trim(), sk.value);
     [dn, bi, sk].forEach((x) => x.addEventListener("input", upd));
     ph.onchange = async () => { const fl = ph.files && ph.files[0]; if (!fl) return; try { avatar = await shrink(fl); upd(); msg.className = "pfmsg ok"; msg.textContent = "تم اختيار الصورة. اضغط حفظ."; } catch (e) { msg.className = "pfmsg err"; msg.textContent = e.message === "size" ? "الصورة كبيرة جدًا (الحد 8 ميجا)." : "اختر صورة بصيغة PNG أو JPG أو WebP."; ph.value = ""; } };
@@ -101,11 +103,16 @@
       try {
         if (!(await refresh())) throw new Error("auth");
         await raw("/rest/v1/profiles", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: me.id, display_name: dn.value.trim() || null, bio: bi.value.trim() || null, skills: sk.value.trim() || null, avatar, updated_at: new Date().toISOString() } });
-        msg.className = "pfmsg ok"; msg.textContent = "تم الحفظ.";
+        savedAv = avatar; saved = { n: dn.value, b: bi.value, s: sk.value }; f.hidden = true; ed.hidden = false; note.className = "pfmsg ok"; note.textContent = "تم الحفظ."; upd();
       } catch (x) { msg.className = "pfmsg err"; msg.textContent = "تعذّر الحفظ. تأكد من الاتصال وأن الصورة صغيرة، ثم حاول مرة أخرى."; }
       sv.disabled = false;
     };
-    upd(); app.append(card, f);
+    let saved = { n: dn.value, b: bi.value, s: sk.value };
+    const acts = el("div", "pfrow pfacts"), ed = el("button", "btn", "تعديل"), note = el("p", "pfmsg"); ed.type = "button"; acts.append(ed); if (key === UK) acts.append(out);
+    note.setAttribute("aria-live", "polite");
+    ed.onclick = () => { f.hidden = false; ed.hidden = true; note.textContent = ""; msg.textContent = ""; dn.focus(); };
+    cancel.onclick = () => { dn.value = saved.n; bi.value = saved.b; sk.value = saved.s; avatar = savedAv; ph.value = ""; f.hidden = true; ed.hidden = false; msg.textContent = ""; upd(); };
+    f.hidden = true; upd(); app.append(card, acts, note, f);
   }
   pick(); if (s) profileView(); else loginView();
 })();
