@@ -17,7 +17,7 @@
     o = o || {};
     const h = { apikey: K, "Content-Type": "application/json" };
     if (o.auth !== false && sess) h.Authorization = "Bearer " + sess.access_token;
-    else h.Authorization = "Bearer " + K;
+    else if (K.startsWith("eyJ")) h.Authorization = "Bearer " + K;
     const r = await fetch(U + path, { method: o.method || "GET", headers: Object.assign(h, o.headers || {}), body: o.body ? JSON.stringify(o.body) : undefined });
     if (!r.ok) throw new Error(r.status);
     const t = await r.text();
