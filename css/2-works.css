@@ -1,0 +1,4 @@
+/* works page (works.html) */
+.c .wkimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;border-radius:12px;border:1px solid var(--line);margin:0 0 14px;background:var(--card)}
+.c .en{color:var(--mut);font-size:14px;line-height:1.6;direction:ltr;text-align:left}
+.c .tech{font-size:13px;color:var(--mut);margin-bottom:14px;direction:ltr;text-align:left}
