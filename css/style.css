@@ -1018,3 +1018,4 @@ nav { flex-wrap: wrap; }
 .pfchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .pfchips span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
 .pfrow { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width:640px){footer{padding-bottom:96px}}
