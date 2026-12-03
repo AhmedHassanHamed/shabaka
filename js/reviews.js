@@ -4,11 +4,16 @@
   const box = document.getElementById("rlist");
   if (!box || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(C.url || "") || !C.anonKey) return;
   const U = C.url, K = C.anonKey, SK = "shabaka_chat";
+  "use strict";
+  const C = (window.CONFIG && window.CONFIG.chat) || {};
+  const box = document.getElementById("rlist");
+  if (!box || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(C.url || "") || !C.anonKey) return;
+  const U = C.url, K = C.anonKey, SK = "shabaka_chat";
   let lang = "ar";
   try { if (JSON.parse(localStorage.getItem("shabaka") || "{}").lang === "en") lang = "en"; } catch (e) {}
   const T = {
     ar: { cats: ["الاحترافية بالتعامل", "التواصل والمتابعة", "جودة العمل المسلَّم", "الخبرة بمجال المشروع", "التسليم في الموعد", "التعامل معنا مرّة أخرى"],
-      none: "لا توجد تقييمات منشورة بعد. تظهر التقييمات هنا بعد مراجعتها فقط.", avg: "متوسط التقييم", cnt: (n) => n + (n === 1 ? " تقييم" : " تقييمات"), reply: "رد شبكة", copy: "نسخ رابط التقييم", copied: "تم النسخ",
+      none: "لا توجد تقييمات منشورة بعد. تظهر التقييمات هنا بعد مراجعتها فقط.", avg: "متوسط التقييم", cnt: (n) => (n === 1 ? "تقييم واحد" : n + " تقييمات"), reply: "رد شبكة", copy: "نسخ رابط التقييم", copied: "تم النسخ",
       fh: "قيّم مشروعك", fs: "استلمت مشروعك من شبكة؟ قيّمه هنا. يظهر تقييمك بعد مراجعتنا له.", name: "اسمك *", proj: "اسم المشروع (اختياري)", cm: "تعليقك * (5 أحرف على الأقل)", send: "إرسال التقييم",
       need: "اختر نجمة لكل بند واكتب اسمك وتعليقك.", ok: "وصل تقييمك وسيظهر بعد مراجعته. شكرًا لك.", err: "تعذر الإرسال. حاول لاحقًا.", lim: "وصلت للحد اليومي للتقييمات." },
     en: { cats: ["Professionalism", "Communication and follow-up", "Quality of delivered work", "Expertise in the field", "On-time delivery", "Would work with us again"],
@@ -46,7 +51,7 @@
     if (!rows.length) { sum.append(el("p", "tk", T.none)); return; }
     const s = el("div", "rsum"), top = el("div", "rrow"); const per = [1, 2, 3, 4, 5, 6].map((i) => avg(rows.map((r) => r["r" + i])));
     const all = avg(per); const big = el("div"); big.append(el("div", "rbig", (Math.round(all * 10) / 10).toFixed(1)), stars(all), el("div", "", T.avg + " · " + T.cnt(rows.length))); top.append(big); s.append(top);
-    per.forEach((v, i) => { const r = el("div", "rrow"); r.append(el("span", "", T.cats[i]), el("span", "", (Math.round(v * 10) / 10).toFixed(1))); r.append(stars(v)); s.append(r); });
+    if (rows.length >= 3) per.forEach((v, i) => { const r = el("div", "rrow"); r.append(el("span", "", T.cats[i]), el("span", "", (Math.round(v * 10) / 10).toFixed(1))); r.append(stars(v)); s.append(r); });
     sum.append(s);
     rows.forEach((r) => {
       const c = el("div", "rcard"); c.id = "r-" + r.id; const hd = el("div", "rhead"); hd.append(el("strong", "", r.name), el("small", "", (r.project ? r.project + " · " : "") + new Date(r.created_at).toLocaleDateString(lang === "en" ? "en-GB" : "ar-EG", { year: "numeric", month: "long" }))); c.append(hd);
