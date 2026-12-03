@@ -1,0 +1,286 @@
+/* Shabaka site-wide footer — injected by js/app.js, one source of truth */
+footer.ft {
+  border-top: 3px solid var(--acc);
+  background: var(--card);
+  color: var(--mut);
+  font-size: 14px;
+  padding: 34px 0 0;
+  margin-top: 8px;
+}
+footer.ft .ftin {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.25fr;
+  gap: 26px 22px;
+  align-items: start;
+  padding-bottom: 26px;
+}
+footer.ft h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 800;
+}
+footer.ft .ftlogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+}
+footer.ft .ftlogo svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+  flex: none;
+}
+footer.ft .fttag {
+  margin: 12px 0 0;
+  line-height: 1.9;
+  max-width: 34ch;
+}
+footer.ft .ftchips {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+footer.ft .ftchips li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.6;
+}
+footer.ft .ftchips svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--pri);
+}
+footer.ft .ftsoc {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+footer.ft .ftsoc a {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(20, 35, 31, 0.16);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+footer.ft .ftsoc a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20, 35, 31, 0.22);
+}
+footer.ft .ftsoc svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+footer.ft .soc-wa {
+  background: #25d366;
+}
+footer.ft .soc-gh {
+  background: #24292f;
+}
+footer.ft .soc-yt {
+  background: #ff0000;
+}
+footer.ft .soc-mail {
+  background: var(--pri);
+}
+footer.ft .ftcol ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+footer.ft .ftcol a {
+  color: var(--mut);
+  text-decoration: none;
+  line-height: 1.6;
+  display: inline-block;
+}
+footer.ft .ftcol a:hover {
+  color: var(--pri);
+  text-decoration: underline;
+}
+footer.ft .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+footer.ft .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+footer.ft .badge svg {
+  display: block;
+}
+footer.ft .b-instapay {
+  background: #5b2fd1;
+  color: #fff;
+}
+footer.ft .b-paypal {
+  background: #fff;
+  color: #009cde;
+  border-color: #dfe5e1;
+}
+footer.ft .b-paypal b {
+  color: #003087;
+}
+footer.ft .b-visa {
+  background: #1a1f71;
+  color: #fff;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+footer.ft .b-mc {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #dfe5e1;
+}
+footer.ft .b-mc .circles {
+  display: inline-flex;
+}
+footer.ft .b-mc .circles i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: block;
+}
+footer.ft .b-mc .circles i:first-child {
+  background: #eb001b;
+}
+footer.ft .b-mc .circles i:last-child {
+  background: #f79e1b;
+  margin-inline-start: -6px;
+  mix-blend-mode: multiply;
+}
+footer.ft .ftpaynote {
+  font-size: 12.5px;
+  line-height: 1.7;
+  margin: 0;
+}
+footer.ft .ftlegal {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 4px;
+}
+footer.ft .ftlegal details {
+  margin: 0 0 8px;
+}
+footer.ft .ftlegal summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 4px 0;
+}
+footer.ft .ftlegal p {
+  margin: 8px 0 4px;
+  line-height: 1.9;
+  font-size: 13px;
+  color: var(--mut);
+}
+footer.ft .ftbar {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding: 14px 0 18px;
+  font-size: 13px;
+}
+footer.ft .ftbarin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+}
+footer.ft .ftbarin p {
+  margin: 0;
+}
+footer.ft .ftbarin ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+footer.ft .ftbarin a {
+  color: var(--mut);
+  text-decoration: none;
+}
+footer.ft .ftbarin a:hover {
+  color: var(--pri);
+  text-decoration: underline;
+}
+@media (max-width: 980px) {
+  footer.ft .ftin {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  footer.ft .ftbrand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  footer.ft {
+    padding-bottom: 96px;
+  }
+  footer.ft .ftin {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+    padding-bottom: 20px;
+  }
+  footer.ft .ftpay {
+    grid-column: 1 / -1;
+  }
+  footer.ft .ftbarin {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  footer.ft .ftsoc a {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) footer.ft .b-paypal,
+  :root:not([data-theme="light"]) footer.ft .b-mc {
+    background: #f7f8f6;
+  }
+  :root:not([data-theme="light"]) footer.ft .soc-gh {
+    background: #3a4248;
+  }
+}
+:root[data-theme="dark"] footer.ft .b-paypal,
+:root[data-theme="dark"] footer.ft .b-mc {
+  background: #f7f8f6;
+}
+:root[data-theme="dark"] footer.ft .soc-gh {
+  background: #3a4248;
+}
