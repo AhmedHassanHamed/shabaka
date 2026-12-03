@@ -1019,3 +1019,4 @@ nav { flex-wrap: wrap; }
 .pfchips span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
 .pfrow { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width:640px){footer{padding-bottom:96px}}
+.rsum>.rrow:first-child{justify-content:center;text-align:center}
